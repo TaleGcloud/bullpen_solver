@@ -18,51 +18,50 @@ def adjacent_to_existing(row: int, col: int) -> bool:
                 return True
     return False
 
-class BullpenSolver:
-    def __init__(self, color_grid):
-        global n, color, used_col, used_region
-        n = len(color_grid)
-        color = color_grid
-        used_col = [False] * n
-        used_region = [False] * (n + 1)
+def dfs(row: int) -> bool:
+    """深度优先搜索，逐行放置奶牛"""
+    # 递归终止条件：所有行都处理完成
+    if row == n:
+        return True
 
-    def dfs(self, row: int) -> bool:
-        """深度优先搜索，逐行放置奶牛"""
-        # 递归终止条件：所有行都处理完成
-        if row == n:
+    # 遍历当前行的所有列
+    for col in range(n):
+        reg = color[row][col]  # 获取当前格子的区域编号
+
+        # 剪枝条件：列已用 / 区域已用 / 相邻已有奶牛
+        if used_col[col]:
+            continue
+        if used_region[reg]:
+            continue
+        if adjacent_to_existing(row, col):
+            continue
+
+        # 标记使用
+        used_col[col] = True
+        used_region[reg] = True
+        cows.append((row, col))  # 记录奶牛位置
+
+        # 递归处理下一行
+        if dfs(row + 1):
             return True
 
-        # 遍历当前行的所有列
-        for col in range(n):
-            reg = color[row][col]  # 获取当前格子的区域编号
+        # 回溯：撤销标记
+        cows.pop()
+        used_col[col] = False
+        used_region[reg] = False
 
-            # 剪枝条件：列已用 / 区域已用 / 相邻已有奶牛
-            if used_col[col]:
-                continue
-            if used_region[reg]:
-                continue
-            if adjacent_to_existing(row, col):
-                continue
+    # 当前行没有合法位置，回溯
+    return False
 
-            # 标记使用
-            used_col[col] = True
-            used_region[reg] = True
-            cows.append((row, col))  # 记录奶牛位置
-
-            # 递归处理下一行
-            if self.dfs(row + 1):
-                return True
-
-            # 回溯：撤销标记
-            cows.pop()
-            used_col[col] = False
-            used_region[reg] = False
-
-        # 当前行没有合法位置，回溯
-        return False
+def solve_bullpen(color_grid):
+    global n, color, used_col, used_region, cows
+    n = len(color_grid)
+    color = color_grid
+    used_col = [False] * n
+    used_region = [False] * (n + 1)
+    cows = []
     
-    def solve(self):
-        return self.dfs(0), cows
+    return dfs(0), cows
 
 if __name__ == "__main__":
     color = [
@@ -77,15 +76,7 @@ if __name__ == "__main__":
         [0,5,5,5,5,5,5,5,5,0],
         [0,0,0,0,0,0,0,0,0,0],
     ]
-    # used_col = [False] * n
-    # used_region = [False] * (n + 1)
-    # cows = []
 
-    # result = dfs(0)
-    # print("YES" if result else "NO")
-    # print(cows)  # 输出奶牛位置
-    # 
-    solver = BullpenSolver(color)
-    result, cows = solver.solve()
+    result = solve_bullpen(color)
     print("YES" if result else "NO")
     print(cows)  # 输出奶牛位置

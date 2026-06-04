@@ -2,7 +2,7 @@ import cv2
 import math
 
 from control import screenshot, double_click
-from solver import BullpenSolver
+from solver import solve_bullpen
 
 def sort_contours(contours):
     boxes = [cv2.boundingRect(c) for c in contours]  # x, y, w, h
@@ -126,8 +126,7 @@ if __name__ == "__main__":
     
     print(color)
     
-    solver = BullpenSolver(color)
-    result, cows = solver.solve()
+    result, cows = solve_bullpen(color)
     print("YES" if result else "NO")
     print(cows)  # 输出奶牛位置
     
